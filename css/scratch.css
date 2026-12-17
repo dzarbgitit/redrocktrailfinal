@@ -1,0 +1,64 @@
+body {
+  margin: 0;
+  background-color: #f4ede3;
+  color: #33251e;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.55;
+}
+
+main {
+  width: 94%;
+  max-width: 72rem;
+  margin: 1.5rem auto;
+}
+
+.scratch-block {
+  position: relative;
+  margin: 1rem 0;
+  padding: 1rem;
+  background-color: #fffdf8;
+  border: 1px solid #decbb9;
+}
+
+#overview {
+  border-left: 0.3rem solid #93442d;
+}
+
+#hiking-list {
+  padding-left: 0.25rem;
+}
+
+h1, h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.2;
+}
+
+h1, h2, .scratch-block p:first-child {
+  margin-top: 0;
+}
+
+a {
+  color: #823b26;
+}
+
+.trail-photo {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+}
+
+.hiking-video {
+  display: block;
+  max-width: 100%;
+  border: 0;
+}
+
+.chart-frame {
+  overflow: auto;
+}
+
+.chart-frame img {
+  max-width: 100%;
+  height: auto;
+}

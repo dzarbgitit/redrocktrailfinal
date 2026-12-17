@@ -1,0 +1,80 @@
+/* Load these adjustments after the Clean Blog theme. */
+body {
+  background-color: #faf8f3;
+  color: #30241f;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+h1, h2, h3, .post-preview .post-title {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+a:hover, .post-preview > a:hover {
+  color: #8d3c24;
+}
+
+#mainNav .navbar-brand, #mainNav .nav-link {
+  letter-spacing: 0.03em;
+}
+
+header.masthead {
+  background-color: #4b2d22;
+  background-position: center 55%;
+  margin-bottom: 2rem;
+}
+
+header.masthead::before {
+  background-color: #241710;
+  opacity: 0.64;
+}
+
+header.masthead .site-heading h1,
+header.masthead .page-heading h1 {
+  font-size: 3rem;
+}
+
+header.masthead .subheading {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 500;
+}
+
+.post-preview > a > .post-title {
+  font-size: 1.75rem;
+  margin-top: 0;
+}
+
+.intro {
+  font-size: 1.12rem;
+}
+
+.content-image {
+  width: 100%;
+  height: auto;
+}
+
+.resume-entry {
+  padding: 0.85rem 0;
+  border-top: 1px solid #ddcfc5;
+}
+
+.resume-entry h3 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.resume-entry p {
+  margin: 0.2rem 0;
+}
+
+.resume-entry ul {
+  margin: 0.4rem 0 0;
+}
+
+.resume-date, .footer-note {
+  color: #65534a;
+  font-size: 0.9rem;
+}
+
+footer {
+  background-color: #f1ebe2;
+}
