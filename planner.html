@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a day-hike packing checklist and divide shared equipment among hikers.">
+  <title>Packing planner | Redrock Trail Notes</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #faf8f3;
+      color: #30241f;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+    main { width: 92%; max-width: 47rem; margin: 0 auto; padding: 1.5rem 0 3rem; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; }
+    h1 { margin: 1rem 0 0.55rem; font-size: 2.35rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.45rem; }
+    h3 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+    p { margin: 0.5rem 0; }
+    a { color: #82361f; text-underline-offset: 0.15em; }
+    button, select { font: inherit; }
+    button, select {
+      background: #fffdf9;
+      border: 1px solid #896d5b;
+      border-radius: 0.25rem;
+      color: #30241f;
+      padding: 0.35rem 0.5rem;
+    }
+    button { cursor: pointer; }
+    input[type="checkbox"], input[type="radio"] { accent-color: #82361f; }
+    :focus-visible { outline: 2px solid #82361f; outline-offset: 3px; }
+    .card {
+      margin: 1rem 0;
+      padding: 1rem;
+      border: 1px solid #d7c7bb;
+      border-radius: 0.5rem;
+      background: #fffdf9;
+    }
+    .control { display: inline-block; margin: 0 1rem 0.45rem 0; }
+    .control label { display: block; margin-bottom: 0.2rem; font-weight: bold; }
+    fieldset { border: 0; margin: 0.45rem 0 0; padding: 0; }
+    legend { padding: 0; font-weight: bold; }
+    fieldset label, .gear-row label { display: inline-block; margin: 0.2rem 0.7rem 0.2rem 0; }
+    .gear-list { list-style: none; margin: 0; padding: 0; }
+    .gear-row { padding: 0.65rem 0; border-top: 1px solid #e6dcd4; }
+    .muted { color: #654f43; font-size: 0.9rem; }
+    .pack-progress { width: 100%; height: 0.75rem; accent-color: #82361f; }
+    #progress-text { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Main navigation"><a href="index.html">Back to Redrock Trail Notes</a></nav>
+    <h1>Day-hike packing planner</h1>
+    <p>Choose a hike and group size, then check off packed items and assign shared gear.</p>
+
+    <section class="card" aria-labelledby="hike-heading">
+      <h2 id="hike-heading">Your hike</h2>
+      <div class="control">
+        <label for="preset">Hike preset</label>
+        <select id="preset">
+          <option value="standard">Standard day hike</option>
+          <option value="exposed">Sunny and exposed</option>
+          <option value="wet">Cool or wet</option>
+          <option value="late">Late return</option>
+          <option value="custom" disabled>Custom conditions</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="group-size">Number of hikers</label>
+        <select id="group-size">
+          <option value="1">1 hiker</option>
+          <option value="2">2 hikers</option>
+          <option value="3">3 hikers</option>
+          <option value="4">4 hikers</option>
+          <option value="5">5 hikers</option>
+          <option value="6">6 hikers</option>
+        </select>
+      </div>
+      <fieldset id="conditions">
+        <legend>Trail conditions</legend>
+        <label><input type="checkbox" name="sun"> Exposed sun</label>
+        <label><input type="checkbox" name="wet"> Cool or wet</label>
+        <label><input type="checkbox" name="dark"> Low light</label>
+      </fieldset>
+    </section>
+
+    <section class="card" aria-labelledby="checklist-heading">
+      <h2 id="checklist-heading">Packing checklist</h2>
+      <p id="progress-text" role="status">0 of 0 packed</p>
+      <progress id="progress-bar" class="pack-progress" value="0" max="1" aria-labelledby="progress-text"></progress>
+      <fieldset id="checklist-view">
+        <legend>Group checklist by</legend>
+        <label><input type="radio" name="grouping" value="priority" checked> Packing priority</label>
+        <label><input type="radio" name="grouping" value="carrier"> Who carries it</label>
+      </fieldset>
+      <p><button type="button" id="reset">Clear packed checks</button></p>
+    </section>
+
+    <noscript><p>Enable JavaScript to use the interactive checklist.</p></noscript>
+    <div id="gear"></div>
+    <p class="muted">Core gear based on the <a href="https://www.nps.gov/articles/10essentials.htm">National Park Service’s Ten Essentials</a>.</p>
+  </main>
+  <script>
+    const presets = {
+      standard: [],
+      exposed: ["sun"],
+      wet: ["wet"],
+      late: ["dark"]
+    };
+
+    const gear = [
+      { id: "water", label: "Water and extra water", priority: "first" },
+      { id: "food", label: "Food and extra snacks", priority: "first" },
+      { id: "layer", label: "Extra clothing layer", priority: "first" },
+      { id: "map", label: "Trail map and compass", priority: "first", shared: true },
+      { id: "aid", label: "First-aid kit", priority: "first", shared: true },
+      { id: "shelter", label: "Emergency shelter", priority: "first", shared: true },
+      { id: "sun-protection", label: "Sun protection", priority: "reach" },
+      { id: "headlamp", label: "Headlamp and spare batteries", priority: "reach" },
+      { id: "repair", label: "Repair kit and multitool", priority: "reach", shared: true },
+      { id: "fire", label: "Emergency fire starter", priority: "reach", shared: true },
+      { id: "sun-shirt", label: "Lightweight sun shirt", priority: "conditions", condition: "sun" },
+      { id: "rain-shell", label: "Rain shell", priority: "conditions", condition: "wet" },
+      { id: "dry-layer", label: "Dry socks and insulating layer", priority: "conditions", condition: "wet" },
+      { id: "reflective", label: "Reflective layer", priority: "conditions", condition: "dark" }
+    ];
+
+    const priorities = [
+      { id: "first", title: "Pack first" },
+      { id: "reach", title: "Keep within reach" },
+      { id: "conditions", title: "Add for conditions" }
+    ];
+
+    const preset = document.querySelector("#preset");
+    const groupSize = document.querySelector("#group-size");
+    const conditions = document.querySelector("#conditions");
+    const conditionInputs = conditions.querySelectorAll("input");
+    const views = document.querySelector("#checklist-view");
+    const gearList = document.querySelector("#gear");
+    const progressText = document.querySelector("#progress-text");
+    const progressBar = document.querySelector("#progress-bar");
+
+    const packed = {};
+    const carriers = {};
+
+    function hikerNumbers() {
+      const hikers = [];
+      for (let number = 1; number <= Number(groupSize.value); number++) {
+        hikers.push(number);
+      }
+      return hikers;
+    }
+
+    function activeGear() {
+      const enabled = [];
+      for (const input of conditionInputs) {
+        if (input.checked) enabled.push(input.name);
+      }
+      return gear.filter(item => !item.condition || enabled.includes(item.condition));
+    }
+
+    function packCheck(item, hiker) {
+      const key = item.id + "-" + hiker;
+      const label = hiker === 0 ? "Packed" : "Hiker " + hiker + " packed";
+      const checked = packed[key] ? " checked" : "";
+      return '<label><input type="checkbox" data-pack="' + key + '" aria-label="' +
+        item.label + " for " + (hiker === 0 ? "the group: packed" : label) + '"' +
+        checked + "> " + label + "</label>";
+    }
+
+    function carrierSelect(item, hikers) {
+      const selectedCarrier = carriers[item.id] || 0;
+      let choices = '<option value="0">Unassigned</option>';
+      for (const hiker of hikers) {
+        const selected = selectedCarrier === hiker ? " selected" : "";
+        choices += '<option value="' + hiker + '"' + selected + ">Hiker " + hiker + "</option>";
+      }
+      return '<label>Carried by <select data-carrier="' + item.id + '" aria-label="Carrier for ' +
+        item.label + '">' + choices + "</select></label>";
+    }
+
+    function gearRow(item, hikers) {
+      const checks = item.shared ? packCheck(item, 0) : hikers.map(hiker => packCheck(item, hiker)).join("");
+      const assignment = item.shared ? carrierSelect(item, hikers) : "";
+      return '<li class="gear-row"><h3>' + item.label + "</h3>" + checks + assignment + "</li>";
+    }
+
+    function gearSection(title, items, hikers) {
+      return '<section class="card"><h2>' + title + '</h2><ul class="gear-list">' +
+        items.map(item => gearRow(item, hikers)).join("") + "</ul></section>";
+    }
+
+    function updateProgress() {
+      const checks = gearList.querySelectorAll("[data-pack]");
+      const checkedCount = gearList.querySelectorAll("[data-pack]:checked").length;
+      progressText.textContent = checkedCount + " of " + checks.length + " packed";
+      progressBar.max = checks.length || 1;
+      progressBar.value = checkedCount;
+    }
+
+    function displayGear() {
+      const items = activeGear();
+      const hikers = hikerNumbers();
+      const grouping = views.querySelector("input:checked").value;
+      let sections = "";
+
+      if (grouping === "priority") {
+        for (const priority of priorities) {
+          const matches = items.filter(item => item.priority === priority.id);
+          if (matches.length) {
+            sections += gearSection(priority.title, matches, hikers);
+          } else {
+            sections += '<section class="card"><h2>Add for conditions</h2>' +
+              '<p class="muted">Choose a preset or a trail condition to see extra gear.</p></section>';
+          }
+        }
+      } else {
+        const personalItems = items.filter(item => !item.shared);
+        for (const hiker of hikers) {
+          sections += gearSection("Hiker " + hiker + " · Personal gear", personalItems, [hiker]);
+        }
+        sections += gearSection("Shared group gear", items.filter(item => item.shared), hikers);
+      }
+
+      gearList.innerHTML = sections;
+      updateProgress();
+    }
+
+    preset.addEventListener("change", function () {
+      for (const input of conditionInputs) {
+        input.checked = presets[preset.value].includes(input.name);
+      }
+      displayGear();
+    });
+
+    conditions.addEventListener("change", function () {
+      preset.value = "custom";
+      displayGear();
+    });
+
+    groupSize.addEventListener("change", function () {
+      for (const itemId in carriers) {
+        if (carriers[itemId] > Number(groupSize.value)) delete carriers[itemId];
+      }
+      displayGear();
+    });
+
+    views.addEventListener("change", displayGear);
+    gearList.addEventListener("change", function (event) {
+      const control = event.target;
+      if (control.dataset.pack) {
+        packed[control.dataset.pack] = control.checked;
+        updateProgress();
+      }
+      if (control.dataset.carrier) {
+        carriers[control.dataset.carrier] = Number(control.value);
+      }
+    });
+
+    document.querySelector("#reset").addEventListener("click", function () {
+      for (const item of Object.keys(packed)) delete packed[item];
+      displayGear();
+    });
+
+    displayGear();
+  </script>
+</body>
+</html>

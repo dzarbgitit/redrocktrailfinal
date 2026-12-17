@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Day Hike Checklist</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body>
+  <main>
+    <div class="scratch-block" id="overview">
+      <h1>My Day Hike Checklist</h1>
+      <p>A good day hike starts with picking a route, checking the weather, and packing the basics before you leave.</p>
+      <p><a href="index.html">Back to Redrock Trail Notes</a></p>
+      <p><a href="planner.html">Open the packing planner</a></p>
+      <p><a href="#hiking-list">Jump to the hiking list</a></p>
+    </div>
+
+    <div class="scratch-block" id="hiking-list">
+      <h2>How I Get Ready for a Hike</h2>
+      <ol>
+        <li>Choose a trail that fits my group's experience.</li>
+        <li>Check the weather and decide when to turn back.</li>
+        <li>Pack my backpack:
+          <ul>
+            <li>Water</li>
+            <li>Snacks</li>
+            <li>A trail map</li>
+            <li>A headlamp</li>
+          </ul>
+        </li>
+      </ol>
+      <img class="trail-photo" src="images/redrock-canyon.jpg"
+           alt="A hiking trail between red sandstone canyon walls" width="1536" height="1024">
+    </div>
+
+    <div class="scratch-block" id="hiking-video">
+      <h2>Hiking 10 Essentials</h2>
+      <iframe class="hiking-video" width="560" height="315"
+              src="https://www.youtube.com/embed/4yYSqDPUEHk"
+              title="Hiking 10 Essentials by the Forest Service"
+              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <p><a href="https://www.youtube.com/watch?v=4yYSqDPUEHk">Watch the Forest Service video on YouTube</a></p>
+    </div>
+
+    <div class="scratch-block" id="park-visits">
+      <h2>Explore National Park visits</h2>
+      <p>Use the year slider to see how U.S. National Park visits have changed over time.</p>
+      <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+      <div class="chart-frame" tabindex="0" role="region" aria-label="National park visitation dashboard">
+        <tableau-viz id="park-visits-viz"
+                     src="https://public.tableau.com/views/USNationalParksVisitationTrends/Dashboard"
+                     width="1100" height="1027" toolbar="bottom" hide-tabs>
+        </tableau-viz>
+      </div>
+      <p>Dashboard by <a href="https://public.tableau.com/app/profile/kinsey.n.miller/viz/USNationalParksVisitationTrends/Dashboard">Kinsey Miller on Tableau Public</a>.</p>
+    </div>
+  </main>
+</body>
+</html>
